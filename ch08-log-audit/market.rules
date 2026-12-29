@@ -1,0 +1,5 @@
+# 회원 파일을 읽거나(r) 쓰려고(w) 열거나, 속성을 바꾸면(a) 기록한다
+-a always,exit -F arch=b64 -F path=/srv/market/members.csv -F perm=rwa -F key=members
+# 계정 파일이 바뀌면 기록한다
+-a always,exit -F arch=b64 -F path=/etc/passwd -F perm=wa -F key=account
+-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=wa -F key=account

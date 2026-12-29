@@ -1,0 +1,22 @@
+# 18강 실습: 일부러 취약하게 만든 쇼핑몰(old)과 고친 쇼핑몰(new). 외부와 끊긴 internal 네트워크다. 다른 곳에 배포하지 않는다
+name: ch18
+x-box: &box
+  image: ch18-box
+  pull_policy: never
+  volumes: ["./app:/app:ro", "./files:/files:ro"]
+services:
+  old:
+    <<: *box
+    build: ./box
+    command: ["python3", "-u", "/app/shop.py", "old"]
+    networks: {lab: {ipv4_address: 172.16.10.11, aliases: [old.example.com]}}
+  new:
+    <<: *box
+    command: ["python3", "-u", "/app/shop.py", "new"]
+    networks: {lab: {ipv4_address: 172.16.10.10, aliases: [new.example.com]}}
+  client:
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.30}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

@@ -1,0 +1,8 @@
+table inet lab {
+    set seen { type ipv4_addr . inet_service; flags dynamic; timeout 5m; }
+    chain input {
+        type filter hook input priority filter; policy accept;
+        tcp flags & (syn|ack) == syn add @seen { ip saddr . tcp dport }    # 접속을 시도한 주소와 포트를 5분 동안 기록한다
+        tcp dport 3306 drop
+    }
+}

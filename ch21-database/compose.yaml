@@ -1,0 +1,11 @@
+# 21강 실습: 회원·주문 DB 하나. 외부와 끊긴 internal 네트워크다
+name: ch21
+services:
+  db:
+    image: mariadb:11.4
+    environment: {MARIADB_ROOT_PASSWORD: "Root#2027", TZ: Asia/Seoul}
+    volumes: ["./init:/docker-entrypoint-initdb.d:ro"]
+    healthcheck: {test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, retries: 30, start_period: 60s, start_interval: 2s}
+    networks: {lab: {ipv4_address: 172.16.10.20}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

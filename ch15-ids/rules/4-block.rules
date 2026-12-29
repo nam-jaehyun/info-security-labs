@@ -1,0 +1,2 @@
+# 차단 규칙: 2번 규칙의 alert를 block으로 바꿨다
+block http any any -> 172.16.10.10 any ( msg:"admin access blocked"; flow:to_server,established; http_uri; content:"/admin",nocase,depth 6; sid:1000003; rev:1; )

@@ -1,0 +1,9 @@
+# 1번 규칙 파일(3단계에서 적용): 기본 정책은 차단. 이미 맺은 연결과 그 연결에 관련된 통신만 허용한다
+flush ruleset
+table inet fw {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+  }
+}

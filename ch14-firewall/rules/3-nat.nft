@@ -1,0 +1,11 @@
+# 3번 규칙 파일(6단계에서 적용): 2-dmz.nft에 더한다. 내부 주소를 숨기고, 방화벽 주소로 웹 서버를 공개한다
+table ip nat {
+  chain prerouting {
+    type nat hook prerouting priority dstnat;
+    ip daddr 203.0.113.254 tcp dport 80 dnat to 172.16.10.10
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat;
+    ip saddr 172.16.20.0/24 ip daddr 203.0.113.0/24 masquerade
+  }
+}

@@ -1,0 +1,29 @@
+# 13강 실습 네트워크: 일부러 대기열을 작게 만든 웹 서버와 고객, 부하를 만드는 쪽. 외부와 끊긴 internal 네트워크다
+name: ch13
+x-box: &box
+  image: ch13-box
+  pull_policy: never
+  volumes: ["./scripts:/lab:ro"]
+services:
+  web:
+    <<: *box
+    build: ./box
+    command: ["python3", "-u", "/lab/web.py"]
+    cap_add: [NET_ADMIN]
+    sysctls: [net.ipv4.tcp_syncookies=0, net.ipv4.tcp_max_syn_backlog=16]
+    networks: {lab: {ipv4_address: 172.16.10.10}}
+  client:
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.30}}
+  newcomer:                # 아직 한 번도 접속한 적이 없는 고객
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.31}}
+  loader:
+    <<: *box
+    command: sleep infinity
+    cap_add: [NET_ADMIN, NET_RAW]
+    networks: {lab: {ipv4_address: 172.16.10.66}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

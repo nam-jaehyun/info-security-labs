@@ -1,0 +1,23 @@
+# 20강 실습 네트워크: 주 DNS(ns1), 보조 DNS(ns2), 외부 사용자(client). 외부와 끊긴 internal 네트워크다
+name: ch20
+x-box: &box
+  image: ch20-box
+  pull_policy: never
+  volumes: ["./conf:/conf:ro", "./zones:/zones:ro", "./tools:/tools:ro", "keys:/keys"]
+services:
+  ns1:
+    <<: *box
+    build: ./box
+    command: ["/conf/run.sh", "primary-open"]
+    networks: {lab: {ipv4_address: 172.16.10.53}}
+  ns2:
+    <<: *box
+    command: ["/conf/run.sh", "secondary"]
+    networks: {lab: {ipv4_address: 172.16.10.54}}
+  client:
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.30}}
+volumes: {keys: {}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

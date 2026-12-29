@@ -1,0 +1,22 @@
+# 19강 실습 네트워크: 고치기 전 사이트(old), 고친 사이트(new), 접속용 컨테이너(client). 외부와 끊긴 internal 네트워크다
+name: ch19
+x-box: &box
+  image: ch19-box
+  pull_policy: never
+  volumes: ["./app:/app:ro", "./conf:/conf:ro", "./site:/site:ro", "./tools:/tools:ro"]
+services:
+  old:
+    <<: *box
+    build: ./box
+    command: ["/app/start.sh", "old"]
+    networks: {lab: {ipv4_address: 172.16.10.11, aliases: [old.example.com]}}
+  new:
+    <<: *box
+    command: ["/app/start.sh", "new"]
+    networks: {lab: {ipv4_address: 172.16.10.10, aliases: [new.example.com]}}
+  client:
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.30}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

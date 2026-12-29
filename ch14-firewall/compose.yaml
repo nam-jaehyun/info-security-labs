@@ -1,0 +1,38 @@
+# 14강 실습 네트워크: 외부(outside) - 방화벽(fw) - DMZ(web), 내부망(db, pc)
+# 세 네트워크 모두 internal이라 컨테이너가 VM 밖으로 나가지 못한다.
+name: ch14
+x-box: &box
+  image: ch14-box
+  pull_policy: never
+  cap_add: [NET_ADMIN]
+services:
+  fw:
+    <<: *box
+    build: ./box          # 이미지는 여기서 한 번만 만들고 나머지가 함께 쓴다
+    command: sleep infinity
+    sysctls: [net.ipv4.ip_forward=1]
+    volumes: ["./rules:/rules:ro"]
+    networks:
+      ext: {ipv4_address: 203.0.113.254}
+      dmz: {ipv4_address: 172.16.10.254}
+      inner: {ipv4_address: 172.16.20.254}
+  outside:
+    <<: *box
+    command: ["/start.sh", "203.0.113.254", "80"]
+    networks: {ext: {ipv4_address: 203.0.113.50}}
+  web:
+    <<: *box
+    command: ["/start.sh", "172.16.10.254", "80", "22"]
+    networks: {dmz: {ipv4_address: 172.16.10.10}}
+  db:
+    <<: *box
+    command: ["/start.sh", "172.16.20.254", "3306", "22"]
+    networks: {inner: {ipv4_address: 172.16.20.20}}
+  pc:
+    <<: *box
+    command: ["/start.sh", "172.16.20.254", "22"]
+    networks: {inner: {ipv4_address: 172.16.20.30}}
+networks:
+  ext: {internal: true, ipam: {config: [{subnet: 203.0.113.0/24}]}}
+  dmz: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}
+  inner: {internal: true, ipam: {config: [{subnet: 172.16.20.0/24}]}}

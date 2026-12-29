@@ -1,0 +1,32 @@
+# 16강 실습 네트워크: 재택 직원의 노트북(laptop) - 인터넷 역할(ext) - VPN 게이트웨이(gw) - 내부망(office)
+# 두 네트워크 모두 internal이라 컨테이너가 VM 밖으로 나가지 못한다.
+name: ch16
+x-box: &box
+  image: ch16-box
+  pull_policy: never
+  cap_add: [NET_ADMIN]
+  volumes: ["./scripts:/lab:ro"]
+services:
+  gw:
+    <<: *box
+    build: ./box          # 이미지는 여기서 한 번만 만들고 나머지가 함께 쓴다
+    command: sleep infinity
+    sysctls: [net.ipv4.ip_forward=1]
+    networks:
+      ext: {ipv4_address: 203.0.113.254}
+      inner: {ipv4_address: 172.16.20.254}
+  laptop:
+    <<: *box
+    command: sleep infinity
+    networks: {ext: {ipv4_address: 203.0.113.50}}
+  web:                    # 하늘마켓 공개 웹 서버 (HTTPS)
+    <<: *box
+    command: ["bash", "/lab/web.sh"]
+    networks: {ext: {ipv4_address: 203.0.113.10}}
+  office:                 # 사내 업무 서버 (HTTP)
+    <<: *box
+    command: ["bash", "/lab/office.sh"]
+    networks: {inner: {ipv4_address: 172.16.20.20}}
+networks:
+  ext: {internal: true, ipam: {config: [{subnet: 203.0.113.0/24}]}}
+  inner: {internal: true, ipam: {config: [{subnet: 172.16.20.0/24}]}}

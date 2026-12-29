@@ -1,0 +1,24 @@
+# 12강 실습 네트워크: 웹 서버, 고객 PC, 공격자. 외부와 끊긴 internal 네트워크라 VM 밖으로 나가지 못한다
+name: ch12
+x-box: &box
+  image: ch12-box
+  pull_policy: never
+  cap_add: [NET_ADMIN]
+  volumes: ["./scripts:/lab:ro"]
+services:
+  web:
+    <<: *box
+    build: ./box          # 이미지는 여기서 한 번만 만들고 나머지가 함께 쓴다
+    command: ["bash", "/lab/web.sh"]
+    networks: {lab: {ipv4_address: 172.16.10.10}}
+  client:
+    <<: *box
+    command: sleep infinity
+    networks: {lab: {ipv4_address: 172.16.10.30}}
+  attacker:
+    <<: *box
+    command: sleep infinity
+    sysctls: [net.ipv4.ip_forward=1]
+    networks: {lab: {ipv4_address: 172.16.10.66}}
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.16.10.0/24}]}}

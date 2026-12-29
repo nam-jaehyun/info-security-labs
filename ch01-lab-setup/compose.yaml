@@ -1,0 +1,29 @@
+# 1강 실습 네트워크: 하늘마켓 웹 서버(web), 회원 PC(client), 공격자(attacker)
+# lab 네트워크는 internal이라 컨테이너가 VM 밖으로 나가지 못한다.
+name: ch01
+services:
+  web:
+    build: ./web
+    networks:
+      lab:
+        ipv4_address: 172.16.10.10
+  client:
+    build: ./attacker
+    command: sleep infinity
+    networks:
+      lab:
+        ipv4_address: 172.16.10.30
+  attacker:
+    build: ./attacker
+    command: sleep infinity
+    networks:
+      lab:
+        ipv4_address: 172.16.10.66
+networks:
+  lab:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-lab
+    ipam:
+      config:
+        - subnet: 172.16.10.0/24

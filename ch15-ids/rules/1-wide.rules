@@ -1,0 +1,2 @@
+# 너무 넓은 규칙: 패킷 어디든 admin이 있으면 경보
+alert tcp any any -> 172.16.10.10 80 ( msg:"admin access"; flow:to_server,established; content:"admin"; sid:1000001; rev:1; )

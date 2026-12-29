@@ -1,0 +1,10 @@
+# 순서가 잘못된 규칙(7단계에서 적용): 넓은 허용이 앞에 있어 뒤의 차단 규칙과는 비교하지 않는다
+flush ruleset
+table inet fw {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ip saddr 172.16.10.0/24 accept comment "DMZ에서 나가는 것 모두 허용"
+    ip saddr 172.16.10.0/24 ip daddr 172.16.20.30 counter drop comment "DMZ → 내부 PC 차단"
+  }
+}

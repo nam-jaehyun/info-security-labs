@@ -1,0 +1,2 @@
+# 고친 규칙: 주소가 /admin으로 시작할 때만, 대소문자를 가리지 않고
+alert http any any -> 172.16.10.10 any ( msg:"admin access"; flow:to_server,established; http_uri; content:"/admin",nocase,depth 6; sid:1000001; rev:2; )

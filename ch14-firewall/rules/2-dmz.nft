@@ -1,0 +1,18 @@
+# 2번 규칙 파일(4단계에서 적용): DMZ 정책. 필요한 방향과 포트만 연다
+flush ruleset
+define EXT = 203.0.113.0/24
+define WEB = 172.16.10.10
+define INNER = 172.16.20.0/24
+define DB = 172.16.20.20
+table inet fw {
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    ip saddr $EXT ip daddr $WEB tcp dport 80 counter accept comment "외부 → 웹"
+    ip saddr $WEB ip daddr $DB tcp dport 3306 counter accept comment "웹 → DB"
+    ip saddr $INNER ip daddr $WEB tcp dport { 22, 80 } counter accept comment "내부 → 웹"
+    ip saddr $INNER ip daddr $EXT tcp dport { 80, 443 } counter accept comment "내부 → 외부"
+    counter comment "차단된 패킷"
+  }
+}
